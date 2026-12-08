@@ -1,5 +1,8 @@
 ## Unreleased
 
+- **Breaking:** `DraggableMenuAnchor.initialPosition` is removed. Open at a
+  spot with `controller.open(position:)` (relative to the anchor's top-left,
+  as with `MenuAnchor`), or reopen where it was with `rememberPosition`.
 - `DraggableMenuAnchor.closeOnOutsideTap` (default `true`): set it to
   `false` to keep the menu open on outside taps (they then reach the page,
   and still close open submenus) until `controller.close()` or Esc.

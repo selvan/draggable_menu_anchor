@@ -31,8 +31,7 @@ enum MenuDragFrom {
 ///    [alignment] point of the anchor plus [alignmentOffset]; flipped above
 ///    the anchor when there's no room below; pushed in from the sides (see
 ///    [menuAnchorPosition]); within the screen's safe area less
-///    [screenPadding]. [initialPosition] and [rememberPosition] can override
-///    it.
+///    [screenPadding]. [rememberPosition] can override it.
 ///  * **Size**: the menu is never bigger than that area; when [scrollable]
 ///    its content scrolls vertically if taller, as a `MenuAnchor`'s does.
 ///  * **Dragging** ([draggable]): from anywhere on the menu, or only from
@@ -43,7 +42,7 @@ enum MenuDragFrom {
 ///
 /// Unlike `MenuAnchor`, it draws no surface: [menuChildren] bring their own.
 ///
-/// Positions ([initialPosition], [onMoved]) are the menu's top-left in the
+/// Positions reported by [onMoved] are the menu's top-left in the
 /// overlay's coordinates: the screen's, for the usual full-screen overlay.
 class DraggableMenuAnchor extends StatefulWidget {
   const DraggableMenuAnchor({
@@ -65,7 +64,6 @@ class DraggableMenuAnchor extends StatefulWidget {
     this.screenPadding = const EdgeInsets.all(8),
     this.alignment = AlignmentDirectional.bottomStart,
     this.alignmentOffset = const Offset(0, 6),
-    this.initialPosition,
     this.rememberPosition = false,
     this.useRootOverlay = false,
   });
@@ -127,11 +125,6 @@ class DraggableMenuAnchor extends StatefulWidget {
   /// menu flips above the anchor.
   final Offset alignmentOffset;
 
-  /// Where to open the menu (its top-left, kept inside the screen) instead
-  /// of placing it relative to the anchor. E.g. a position saved from
-  /// [onMoved].
-  final Offset? initialPosition;
-
   /// Reopen where the menu was last (kept inside the screen) rather than
   /// placing it afresh. Remembered for the lifetime of this widget.
   final bool rememberPosition;
@@ -150,7 +143,7 @@ class _DraggableMenuAnchorState extends State<DraggableMenuAnchor> {
 
   /// The menu's top-left in overlay coordinates, once placed (or dragged).
   /// Null until the first layout after opening, unless [_handleOpen] seeds
-  /// it from `initialPosition` or the remembered position.
+  /// it from the remembered position.
   Offset? _placed;
 
   /// Where the menu last was, for `rememberPosition`.
@@ -174,9 +167,7 @@ class _DraggableMenuAnchorState extends State<DraggableMenuAnchor> {
 
   void _handleOpen() {
     // Seeded positions are still pulled inside the screen at layout.
-    _placed =
-        widget.initialPosition ??
-        (widget.rememberPosition ? _remembered : null);
+    _placed = widget.rememberPosition ? _remembered : null;
     _reported = null;
     widget.onOpen?.call();
   }

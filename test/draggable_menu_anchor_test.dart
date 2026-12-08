@@ -19,7 +19,6 @@ void main() {
     ValueChanged<Offset>? onMoved,
     VoidCallback? onDragStart,
     VoidCallback? onDragEnd,
-    Offset? initialPosition,
     bool rememberPosition = false,
     bool closeOnOutsideTap = true,
     TextDirection textDirection = TextDirection.ltr,
@@ -54,7 +53,6 @@ void main() {
                   onMoved: onMoved,
                   onDragStart: onDragStart,
                   onDragEnd: onDragEnd,
-                  initialPosition: initialPosition,
                   rememberPosition: rememberPosition,
                   closeOnOutsideTap: closeOnOutsideTap,
                   menuChildren: <Widget>[
@@ -360,26 +358,6 @@ void main() {
     await tester.tapAt(const Offset(60, 110));
     await tester.pumpAndSettle();
     expect(menuRect(tester).topLeft, const Offset(60, 110));
-  });
-
-  testWidgets('initialPosition: opens there, kept inside the screen', (
-    tester,
-  ) async {
-    final controller = await pump(
-      tester,
-      initialPosition: const Offset(120, 400),
-    );
-    controller.open(position: const Offset(10, 10));
-    await tester.pumpAndSettle();
-    expect(menuRect(tester).topLeft, const Offset(120, 400));
-    controller.close();
-    await tester.pumpAndSettle();
-
-    final outside = await pump(tester, initialPosition: const Offset(350, 700));
-    outside.open();
-    await tester.pumpAndSettle();
-    // 200×300 menu, screen 400×800 less 8px: pulled in to (192, 492).
-    expect(menuRect(tester).topLeft, const Offset(192, 492));
   });
 
   testWidgets('a handle in a drag-anywhere menu: one start, one end', (

@@ -143,8 +143,7 @@ The first time it opens, the menu's top-left is placed by
    - Past the bottom → **directly above the anchor**, `alignmentOffset.dy`
      clear (or against the bottom edge).
 
-`initialPosition` and `rememberPosition` can override this (see
-[Position](#position)).
+`rememberPosition` can override this (see [Position](#position)).
 
 "The screen" is the overlay minus the system insets (`MediaQuery.padding`,
 `viewInsets`, for example the keyboard) minus `screenPadding`.
@@ -180,10 +179,11 @@ screen's, for the usual full-screen overlay).
 - Reopening normally places it afresh from the new open point. With
   `rememberPosition: true` it reopens where it was last (for the widget's
   lifetime).
-- `initialPosition` opens it at a given spot, e.g. one saved from `onMoved`
-  in your own state, so it survives restarts.
-- When opening: `initialPosition` comes first, then the remembered
-  position, then the placement rules. Every one is kept inside the screen.
+- To open it at a given spot, e.g. one saved from `onMoved` in your own
+  state so it survives restarts, pass it to `controller.open(position:)`,
+  relative to the anchor's top-left.
+- When opening: the remembered position comes first, then the placement
+  rules. Either is kept inside the screen.
 
 ### Closing
 - **Tap outside:** closes it. The tap is absorbed by default
@@ -299,7 +299,6 @@ their own.
 | `draggable` | `true` | Whether the menu can be dragged at all. |
 | `dragFrom` | `MenuDragFrom.anywhere` | `anywhere` on the menu, or only `handle`s (`DraggableMenuHandle`). |
 | `onMoved` | — | Called with the menu's top-left whenever it changes. |
-| `initialPosition` | — | Open at this top-left (kept inside the screen) instead of placing it. |
 | `rememberPosition` | `false` | Reopen where it was last. |
 | `consumeOutsideTap` | `true` | Whether the tap that closes the menu is kept from what's underneath. |
 | `closeOnOutsideTap` | `true` | Whether a tap outside closes the menu. `false`: it stays open (the page keeps working) until `controller.close()` or Esc. |
@@ -449,12 +448,19 @@ DraggableMenuAnchor(
 // For the widget's lifetime:
 DraggableMenuAnchor(rememberPosition: true, /* … */);
 
-// Across restarts: keep it in your own state.
+// Across restarts: keep it in your own state, relative to the anchor
+// (onMoved reports screen coordinates), and open there.
+final anchorKey = GlobalKey();
 DraggableMenuAnchor(
-  initialPosition: settings.panelPosition,
-  onMoved: (topLeft) => settings.panelPosition = topLeft,
+  controller: controller,
+  onMoved: (topLeft) {
+    final anchor = anchorKey.currentContext!.findRenderObject() as RenderBox;
+    settings.panelPosition = anchor.globalToLocal(topLeft);
+  },
+  child: SizedBox(key: anchorKey /* … */),
   // …
 );
+controller.open(position: settings.panelPosition);
 ```
 
 **Keep open/closed in your own state** (MobX, Provider, …).
